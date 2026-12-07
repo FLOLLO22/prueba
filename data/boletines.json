@@ -1,0 +1,10 @@
+{
+  "generadoEn": "2026-12-05T14:00:00-06:00",
+  "fuente": "Coordinación Regional de Sanidad Vegetal (datos simulados)",
+  "boletines": [
+    { "id": "B-2026-118", "fecha": "2026-12-05", "zona": "Golfo", "cultivo": "cana", "nivel": "moderado", "titulo": "Repunte de mosca pinta tras lluvias", "mensaje": "Se reporta aumento de ninfas de salivazo en predios de Córdoba y Amatlán. Monitorear base de tallos cada 7 días." },
+    { "id": "B-2026-117", "fecha": "2026-12-04", "zona": "Bajío", "cultivo": "sorgo", "nivel": "critico", "titulo": "Pulgón amarillo en etapa de embuche", "mensaje": "Colonias por encima del umbral en Valle de Santiago. Coordinar aplicación por bloques colindantes." },
+    { "id": "B-2026-116", "fecha": "2026-12-03", "zona": "Noroeste", "cultivo": "hortalizas", "nivel": "critico", "titulo": "Vigilancia cuarentenaria ToBRFV", "mensaje": "Cualquier sospecha de virus rugoso debe notificarse de inmediato; restringir el ingreso de personal y desinfectar herramientas." },
+    { "id": "B-2026-115", "fecha": "2026-12-01", "zona": "Sureste", "cultivo": "vivero", "nivel": "leve", "titulo": "Trampeo preventivo de picudo rojo", "mensaje": "Mantener trampas con feromona en viveros de palma. Sin detecciones confirmadas en la semana." }
+  ]
+}

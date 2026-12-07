@@ -1,0 +1,13 @@
+{
+  "version": "2026.12.01",
+  "parcelas": [
+    { "idParcela": "P-001", "nombrePredio": "Rancho El Mirador", "productorTitular": "Juan Carlos Hernández Ruiz", "tipoCultivo": "cana", "superficieHectareas": 12.5, "latitudCentro": 18.884200, "longitudCentro": -96.925600, "radioMaxMetros": 250, "municipio": "Córdoba", "entidad": "Veracruz", "zona": "Golfo" },
+    { "idParcela": "P-002", "nombrePredio": "Ejido La Esperanza", "productorTitular": "María Guadalupe Ortiz Peña", "tipoCultivo": "cana", "superficieHectareas": 8.0, "latitudCentro": 18.812000, "longitudCentro": -98.955000, "radioMaxMetros": 200, "municipio": "Cuautla", "entidad": "Morelos", "zona": "Centro" },
+    { "idParcela": "P-003", "nombrePredio": "Predio Los Sauces", "productorTitular": "Roberto Garza Treviño", "tipoCultivo": "sorgo", "superficieHectareas": 25.0, "latitudCentro": 25.987000, "longitudCentro": -98.094000, "radioMaxMetros": 400, "municipio": "Río Bravo", "entidad": "Tamaulipas", "zona": "Noreste" },
+    { "idParcela": "P-004", "nombrePredio": "Parcela San Isidro", "productorTitular": "Ana Laura Mendoza Ríos", "tipoCultivo": "sorgo", "superficieHectareas": 15.0, "latitudCentro": 20.393000, "longitudCentro": -101.191000, "radioMaxMetros": 300, "municipio": "Valle de Santiago", "entidad": "Guanajuato", "zona": "Bajío" },
+    { "idParcela": "P-005", "nombrePredio": "Invernadero Las Palmas", "productorTitular": "Hortícola del Pacífico S.P.R.", "tipoCultivo": "hortalizas", "superficieHectareas": 4.2, "latitudCentro": 24.809100, "longitudCentro": -107.394000, "radioMaxMetros": 150, "municipio": "Culiacán", "entidad": "Sinaloa", "zona": "Noroeste" },
+    { "idParcela": "P-006", "nombrePredio": "Hortícola El Fresno", "productorTitular": "José Luis Pérez Cárdenas", "tipoCultivo": "hortalizas", "superficieHectareas": 6.0, "latitudCentro": 19.985000, "longitudCentro": -102.284000, "radioMaxMetros": 180, "municipio": "Zamora", "entidad": "Michoacán", "zona": "Bajío" },
+    { "idParcela": "P-007", "nombrePredio": "Vivero Tropical Tetela", "productorTitular": "Viveros Tetela S.C.", "tipoCultivo": "vivero", "superficieHectareas": 1.5, "latitudCentro": 18.918600, "longitudCentro": -99.234000, "radioMaxMetros": 80, "municipio": "Cuernavaca", "entidad": "Morelos", "zona": "Centro" },
+    { "idParcela": "P-008", "nombrePredio": "Vivero Palma Real", "productorTitular": "Silvia Canché Pech", "tipoCultivo": "vivero", "superficieHectareas": 2.0, "latitudCentro": 20.967000, "longitudCentro": -89.623000, "radioMaxMetros": 100, "municipio": "Mérida", "entidad": "Yucatán", "zona": "Sureste" }
+  ]
+}

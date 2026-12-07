@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AgroVigilante · Monitoreo Fitosanitario</title>
+  <meta name="description" content="Registro offline de hallazgos de plagas con GPS, evidencia fotográfica, severidad automática y órdenes de tratamiento.">
+  <meta name="theme-color" content="#14532d">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- PWA: manifest (Android/Chrome/Edge) -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+
+  <!-- iOS / Safari: Safari no usa los íconos del manifest para la pantalla de inicio -->
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AgroVigilante">
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ======================= APP SHELL: encabezado ======================= -->
+  <header class="barra-superior">
+    <div class="marca">
+      <img src="./icons/icon-192.png" alt="" width="36" height="36">
+      <div>
+        <h1>AgroVigilante</h1>
+        <p id="txt-tecnico" class="sub">Sin técnico seleccionado</p>
+      </div>
+    </div>
+    <div class="estado-barra">
+      <span id="indicador-red" class="indicador" role="status" aria-live="polite">…</span>
+      <button id="btn-pendientes" class="indicador indicador-pend" type="button" hidden aria-label="Pendientes por sincronizar">0</button>
+    </div>
+  </header>
+
+  <div id="banner-instalar" class="banner-instalar" hidden>
+    <span>Instala AgroVigilante para usarla sin señal en la parcela.</span>
+    <button id="btn-instalar" class="btn btn-acento" type="button">Instalar</button>
+    <button id="btn-cerrar-banner" class="btn-icono" type="button" aria-label="Cerrar aviso">✕</button>
+  </div>
+
+  <main id="contenido" tabindex="-1">
+
+    <!-- =========================== TABLERO =========================== -->
+    <section id="vista-inicio" class="vista" data-titulo="Tablero">
+      <h2 class="titulo-vista">Tablero regional</h2>
+      <div id="tablero-resumen"></div>
+
+      <section class="tarjeta">
+        <div class="fila-titulo">
+          <h3>Boletines regionales</h3>
+          <button id="btn-boletines" class="btn btn-secundario btn-chico" type="button">Actualizar</button>
+        </div>
+        <p id="boletines-origen" class="nota"></p>
+        <div id="lista-boletines"></div>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Croquis de focos por parcela</h3>
+        <label for="sel-croquis">Parcela</label>
+        <select id="sel-croquis"></select>
+        <canvas id="canvas-croquis" class="croquis" aria-label="Croquis de la parcela con los focos registrados"></canvas>
+        <p class="nota">Cuadro verde: centroide · Línea punteada: radio del predio · Puntos: focos (amarillo leve, naranja moderado, rojo crítico).</p>
+      </section>
+    </section>
+
+    <!-- ========================= NUEVO HALLAZGO ========================= -->
+    <section id="vista-nuevo" class="vista" data-titulo="Nuevo hallazgo" hidden>
+      <h2 class="titulo-vista">Nuevo hallazgo en campo</h2>
+
+      <form id="form-hallazgo" novalidate>
+        <fieldset class="paso">
+          <legend><span class="num">1</span> Parcela y plaga</legend>
+          <div id="aviso-tecnico" class="aviso" hidden>
+            Primero elige el técnico responsable en <a href="#ajustes">Ajustes</a>.
+          </div>
+          <label for="sel-parcela">Parcela inspeccionada</label>
+          <select id="sel-parcela" required></select>
+          <div id="info-parcela" class="info-caja" hidden></div>
+
+          <label for="sel-plaga">Plaga o enfermedad detectada</label>
+          <select id="sel-plaga" required disabled></select>
+          <div id="ref-plaga" class="ref-plaga" hidden></div>
+        </fieldset>
+
+        <fieldset class="paso">
+          <legend><span class="num">2</span> Ubicación del foco <small>RN-01 · RN-02</small></legend>
+          <div class="botonera">
+            <button id="btn-gps" class="btn btn-primario" type="button">📍 Capturar ubicación GPS</button>
+            <button id="btn-plan-b" class="btn btn-secundario" type="button">Plan B: surco / cuadrante</button>
+          </div>
+          <div id="estado-gps" class="estado-gps" aria-live="polite"></div>
+          <div id="acciones-precision" class="botonera" hidden>
+            <button id="btn-esperar-gps" class="btn btn-secundario" type="button">⏳ Esperar estabilización</button>
+            <button id="btn-aceptar-baja" class="btn btn-advertencia" type="button">Usar lectura (baja precisión)</button>
+          </div>
+          <div id="plan-b" class="plan-b" hidden>
+            <p class="nota">Sin GPS: registra la referencia física del foco dentro de la parcela.</p>
+            <div class="dos-col">
+              <div>
+                <label for="inp-surco">Número de surco</label>
+                <input id="inp-surco" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej. 37">
+              </div>
+              <div>
+                <label for="inp-cuadrante">Cuadrante</label>
+                <input id="inp-cuadrante" type="text" maxlength="6" autocapitalize="characters" placeholder="Ej. B3">
+              </div>
+            </div>
+          </div>
+          <div id="validacion-predio" aria-live="polite"></div>
+          <label id="lbl-colindante" class="check-grande" hidden>
+            <input id="chk-colindante" type="checkbox">
+            <span>Confirmo que se trata de un <strong>foco colindante</strong> fuera del predio.</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="paso">
+          <legend><span class="num">3</span> Evidencia fotográfica <small>RN-03 · RN-04</small></legend>
+          <p class="nota">Mínimo 1 y máximo 2 fotos. Se comprimen a 800 px de ancho (JPEG 0.7) antes de guardarse.</p>
+          <div class="slots-foto">
+            <div class="slot-foto" data-tipo="detalle">
+              <h4>Detalle (hoja/tallo)</h4>
+              <div class="miniatura" id="mini-detalle"><span>Sin foto</span></div>
+              <button class="btn btn-primario btn-foto" type="button" data-tipo="detalle">📷 Tomar foto</button>
+              <label class="btn btn-secundario btn-chico btn-archivo">Cámara del sistema
+                <input type="file" accept="image/*" capture="environment" data-tipo="detalle" class="inp-archivo">
+              </label>
+            </div>
+            <div class="slot-foto" data-tipo="panoramica">
+              <h4>Panorámica (surco)</h4>
+              <div class="miniatura" id="mini-panoramica"><span>Sin foto</span></div>
+              <button class="btn btn-primario btn-foto" type="button" data-tipo="panoramica">📷 Tomar foto</button>
+              <label class="btn btn-secundario btn-chico btn-archivo">Cámara del sistema
+                <input type="file" accept="image/*" capture="environment" data-tipo="panoramica" class="inp-archivo">
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="paso">
+          <legend><span class="num">4</span> Evaluación de daño <small>RN-05 · RN-06</small></legend>
+          <label for="inp-porcentaje">Porcentaje de afectación: <strong id="txt-porcentaje">—</strong></label>
+          <div class="rango-fila">
+            <input id="rng-porcentaje" type="range" min="1" max="100" step="1" value="1" aria-label="Porcentaje de afectación (deslizador)">
+            <input id="inp-porcentaje" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="%">
+          </div>
+          <div id="resultado-severidad" class="resultado-severidad" aria-live="assertive"></div>
+
+          <div id="bloque-orden" class="bloque-orden" hidden>
+            <h4>Orden de tratamiento automática</h4>
+            <div class="opciones-area" role="radiogroup" aria-label="Área a tratar">
+              <label class="radio-grande"><input type="radio" name="areaModo" value="parcela" checked> Parcela completa</label>
+              <label class="radio-grande"><input type="radio" name="areaModo" value="afectada"> Sólo área afectada</label>
+            </div>
+            <div id="campo-ha" hidden>
+              <label for="inp-ha">Hectáreas afectadas</label>
+              <input id="inp-ha" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Ej. 2.5">
+            </div>
+            <output id="out-orden" class="out-orden" for="inp-porcentaje inp-ha"></output>
+            <p class="nota">La fórmula (hectáreas × dosis/ha) no es editable: se recalcula al guardar con el catálogo oficial.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="paso">
+          <legend><span class="num">5</span> Observaciones</legend>
+          <label for="inp-obs" class="sr-only">Observaciones</label>
+          <textarea id="inp-obs" rows="3" maxlength="500" placeholder="Etapa fenológica, clima, colindancias…"></textarea>
+        </fieldset>
+
+        <div id="errores-form" class="errores" role="alert" hidden></div>
+        <div class="botonera botonera-final">
+          <button id="btn-limpiar" class="btn btn-secundario" type="button">Limpiar</button>
+          <button id="btn-guardar" class="btn btn-primario btn-grande" type="submit">💾 Guardar hallazgo</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================= GUÍA DE PLAGAS ========================= -->
+    <section id="vista-guia" class="vista" data-titulo="Guía de plagas" hidden>
+      <h2 class="titulo-vista">Guía visual de plagas</h2>
+      <div class="filtros">
+        <label for="filtro-cultivo" class="sr-only">Cultivo</label>
+        <select id="filtro-cultivo">
+          <option value="">Todos los cultivos</option>
+          <option value="cana">Caña de azúcar</option>
+          <option value="sorgo">Sorgo</option>
+          <option value="hortalizas">Hortalizas</option>
+          <option value="vivero">Vivero</option>
+        </select>
+        <label for="filtro-texto" class="sr-only">Buscar</label>
+        <input id="filtro-texto" type="search" placeholder="Buscar plaga…">
+      </div>
+      <p id="estado-guia" class="nota"></p>
+      <div id="lista-plagas" class="lista-plagas"></div>
+    </section>
+
+    <!-- =========================== REPORTES =========================== -->
+    <section id="vista-reportes" class="vista" data-titulo="Reportes" hidden>
+      <div class="fila-titulo">
+        <h2 class="titulo-vista">Hallazgos y órdenes</h2>
+        <button id="btn-sync-ahora" class="btn btn-primario btn-chico" type="button">⟳ Sincronizar</button>
+      </div>
+      <div class="filtros">
+        <label for="filtro-estado" class="sr-only">Estado</label>
+        <select id="filtro-estado">
+          <option value="">Todos los estados</option>
+          <option value="alerta_roja">Alerta roja (pendiente)</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="sincronizado">Sincronizado</option>
+        </select>
+      </div>
+      <div id="lista-reportes" class="lista-reportes"></div>
+    </section>
+
+    <!-- ============================ AJUSTES ============================ -->
+    <section id="vista-ajustes" class="vista" data-titulo="Ajustes" hidden>
+      <h2 class="titulo-vista">Ajustes</h2>
+
+      <section class="tarjeta">
+        <h3>Técnico responsable</h3>
+        <label for="sel-tecnico">Técnico agrónomo</label>
+        <select id="sel-tecnico"></select>
+        <p id="info-tecnico" class="nota"></p>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Pantalla</h3>
+        <label class="check-grande">
+          <input id="chk-modo-sol" type="checkbox">
+          <span><strong>Modo sol</strong>: contraste máximo para luz solar directa</span>
+        </label>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Instalación</h3>
+        <p id="estado-instalacion"></p>
+        <button id="btn-instalar-ajustes" class="btn btn-acento" type="button">Instalar / Ver instrucciones</button>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Sincronización</h3>
+        <p id="info-sync" class="nota"></p>
+        <div class="botonera">
+          <button id="btn-sync-ajustes" class="btn btn-primario" type="button">⟳ Sincronizar ahora</button>
+          <button id="btn-avisos" class="btn btn-secundario" type="button">🔔 Avisos de sincronización</button>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Almacenamiento offline</h3>
+        <div id="info-almacenamiento" class="info-caja"></div>
+        <div class="botonera">
+          <button id="btn-descargar-guia" class="btn btn-secundario" type="button">⬇ Descargar guía visual</button>
+          <button id="btn-persistir" class="btn btn-secundario" type="button">🔒 Proteger datos</button>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h3>Parcela de prueba (demostración)</h3>
+        <p class="nota">Crea una parcela cuyo centro es tu ubicación actual para probar RN-02 (dentro/fuera del predio) en el salón.</p>
+        <div class="dos-col">
+          <div>
+            <label for="demo-cultivo">Cultivo</label>
+            <select id="demo-cultivo">
+              <option value="cana">Caña de azúcar</option>
+              <option value="sorgo">Sorgo</option>
+              <option value="hortalizas" selected>Hortalizas</option>
+              <option value="vivero">Vivero</option>
+            </select>
+          </div>
+          <div>
+            <label for="demo-radio">Radio (m)</label>
+            <input id="demo-radio" type="number" inputmode="numeric" min="10" step="1" value="60">
+          </div>
+        </div>
+        <label for="demo-superficie">Superficie (ha)</label>
+        <input id="demo-superficie" type="number" inputmode="decimal" min="0.1" step="0.1" value="1.5">
+        <button id="btn-crear-demo" class="btn btn-secundario" type="button">📍 Crear parcela en mi ubicación</button>
+      </section>
+
+      <p class="nota centro">AgroVigilante <span id="txt-version"></span> · Datos de catálogo con fines académicos.</p>
+    </section>
+  </main>
+
+  <!-- ======================= Navegación inferior ======================= -->
+  <nav class="nav-inferior" aria-label="Secciones">
+    <a href="#inicio" data-vista="inicio"><span aria-hidden="true">📊</span>Tablero</a>
+    <a href="#nuevo" data-vista="nuevo" class="nav-principal"><span aria-hidden="true">＋</span>Hallazgo</a>
+    <a href="#guia" data-vista="guia"><span aria-hidden="true">🌿</span>Guía</a>
+    <a href="#reportes" data-vista="reportes"><span aria-hidden="true">📋</span>Reportes</a>
+    <a href="#ajustes" data-vista="ajustes"><span aria-hidden="true">⚙️</span>Ajustes</a>
+  </nav>
+
+  <!-- ============================ Cámara ============================ -->
+  <div id="modal-camara" class="camara-fondo" hidden>
+    <div class="camara-caja" role="dialog" aria-modal="true" aria-labelledby="camara-titulo">
+      <h2 id="camara-titulo">Foto</h2>
+      <!-- autoplay + playsinline + muted: obligatorios para que iOS muestre la vista previa en línea -->
+      <video id="video-camara" autoplay playsinline muted></video>
+      <p id="camara-estado" class="camara-estado">Iniciando cámara…</p>
+      <div class="camara-acciones">
+        <button id="btn-cancelar-camara" class="btn btn-secundario" type="button">Cancelar</button>
+        <button id="btn-capturar" class="btn btn-primario btn-grande" type="button" disabled>● Capturar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas oculto para compresión RN-04 -->
+  <canvas id="canvas-compresion" hidden></canvas>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript><p class="aviso">AgroVigilante necesita JavaScript habilitado.</p></noscript>
+
+  <!-- Scripts clásicos (no módulos): compatibles con iOS y reutilizables por el SW -->
+  <script src="./js/config.js" defer></script>
+  <script src="./js/db-helper.js" defer></script>
+  <script src="./js/sync-engine.js" defer></script>
+  <script src="./js/geo-helper.js" defer></script>
+  <script src="./js/camera-helper.js" defer></script>
+  <script src="./js/reglas-negocio.js" defer></script>
+  <script src="./js/ui.js" defer></script>
+  <script src="./js/install-helper.js" defer></script>
+  <script src="./js/tablero.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

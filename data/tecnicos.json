@@ -1,0 +1,9 @@
+{
+  "version": "2026.12.01",
+  "tecnicos": [
+    { "idTecnico": "T-01", "nombreCompleto": "Ing. Laura Beatriz Sánchez Vega", "cedulaProfesional": "10482736", "zonaAsignada": "Golfo" },
+    { "idTecnico": "T-02", "nombreCompleto": "Ing. Miguel Ángel Torres Luna", "cedulaProfesional": "11937204", "zonaAsignada": "Centro" },
+    { "idTecnico": "T-03", "nombreCompleto": "M.C. Patricia Robles Ibarra", "cedulaProfesional": "09875531", "zonaAsignada": "Bajío" },
+    { "idTecnico": "T-04", "nombreCompleto": "Ing. Fernando Quintero Salas", "cedulaProfesional": "12650418", "zonaAsignada": "Noroeste" }
+  ]
+}
